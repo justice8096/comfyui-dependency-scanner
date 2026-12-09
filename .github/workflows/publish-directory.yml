@@ -1,0 +1,99 @@
+name: Publish directory edition
+
+# Builds the Anthropic directory edition from this repository and puts it
+# on the `directory` branch, one commit per release. The plugin directory
+# follows that branch, so it only ever scans the files the build lets through.
+#
+# Runs when a version tag is pushed (git tag v1.0.0 && git push --tags), or by
+# hand from the Actions tab.
+#
+# Two jobs, so the token that can write to the repository never exists while
+# the build runs:
+#   build   - read-only token, not kept on disk; builds and gates the edition,
+#             hands it over as an artifact. Installs nothing.
+#   publish - write token; only commits the artifact.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-directory
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and gate the directory edition
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            bash .github/scripts/build-directory.sh --expect-version "${GITHUB_REF_NAME#v}"
+          else
+            bash .github/scripts/build-directory.sh
+          fi
+
+      - name: Hand the build to the publish job
+        uses: actions/upload-artifact@v4
+        with:
+          name: directory-edition
+          path: dist/directory
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch the build
+        uses: actions/download-artifact@v4
+        with:
+          name: directory-edition
+          path: ${{ runner.temp }}/directory-edition
+
+      - name: Commit the build to the directory branch
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/directory-edition"
+          WORK="$RUNNER_TEMP/directory-branch"
+          test -f "$OUT/.claude-plugin/plugin.json"
+          VERSION="$(sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$OUT/.claude-plugin/plugin.json" | head -n 1)"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin directory >/dev/null; then
+            git fetch origin directory
+            git worktree add -B directory "$WORK" origin/directory
+          else
+            git worktree add --detach "$WORK"
+            git -C "$WORK" checkout --orphan directory
+          fi
+
+          # Replace the branch content with exactly what the build produced.
+          git -C "$WORK" rm -rf --quiet --ignore-unmatch .
+          find "$WORK" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$OUT"/. "$WORK"/
+
+          git -C "$WORK" add -A
+          if git -C "$WORK" diff --cached --quiet; then
+            echo "Directory edition is unchanged, nothing to publish."
+            exit 0
+          fi
+          git -C "$WORK" commit -m "Directory edition $VERSION (built from $GITHUB_SHA)"
+          git -C "$WORK" push origin directory

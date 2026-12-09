@@ -1,0 +1,13 @@
+{
+  "name": "comfyui-dependency-scan",
+  "version": "0.1.0",
+  "description": "Reads ComfyUI workflow files and lists the custom nodes they need, and which are missing. Installs nothing and calls no service.",
+  "author": {
+    "name": "Justice E. Chase",
+    "url": "https://github.com/justice8096"
+  },
+  "license": "CC0-1.0",
+  "homepage": "https://github.com/justice8096/comfyui-dependency-scanner",
+  "repository": "https://github.com/justice8096/comfyui-dependency-scanner",
+  "keywords": ["comfyui", "workflows", "dependencies", "custom-nodes", "stable-diffusion"]
+}

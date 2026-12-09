@@ -1,6 +1,6 @@
 ---
 name: comfyui-dependency-scan
-description: Scan ComfyUI workflows to identify and install missing custom node dependencies
+description: "Scan ComfyUI workflows to identify and install missing custom node dependencies"
 version: 0.1.0
 ---
 
