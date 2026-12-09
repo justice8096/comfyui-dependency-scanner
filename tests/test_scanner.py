@@ -1,8 +1,6 @@
 """Tests for comfyui_dependency_scanner.scanner."""
 
 import json
-import os
-from pathlib import Path
 
 import pytest
 
@@ -21,7 +19,6 @@ from comfyui_dependency_scanner.scanner import (
     scan_custom_nodes_for_type,
     scan_workflows,
 )
-
 
 # ── preprocess_json ────────────────────────────────────────────────────────────
 

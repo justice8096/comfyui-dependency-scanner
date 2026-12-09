@@ -1,0 +1,23 @@
+name: Directory edition check
+
+# Builds the Anthropic directory edition and runs its gate on every change.
+# Read-only token. Installs nothing.
+
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and gate the directory edition
+        run: bash .github/scripts/build-directory.sh

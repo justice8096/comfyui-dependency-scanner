@@ -1,0 +1,8 @@
+# Files that go into the Anthropic directory edition.
+# One path per line. "source -> destination" renames on the way.
+# The edition has its own skill text and README, because it ships no program.
+.claude-plugin/plugin.json
+.claude-plugin/icon.png
+directory/SKILL.md -> skills/comfyui-dependency-scan/SKILL.md
+directory/README.md -> README.md
+LICENSE
