@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 CLI entry point for comfyui-dependency-scanner.
 
