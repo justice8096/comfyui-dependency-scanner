@@ -280,7 +280,8 @@ def install_via_manager(github_url: str, manager_url: str) -> bool:
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             return resp.status < 300
-    except Exception:
+    except (OSError, ValueError):
+        # Network failure, HTTP error or bad address: report it as not installed.
         return False
 
 
@@ -292,6 +293,7 @@ def install_via_git(github_url: str, comfyui_dir: Path) -> bool:
         cwd=str(cn_dir),
         capture_output=True,
         text=True,
+        check=False,
     )
     return result.returncode == 0
 

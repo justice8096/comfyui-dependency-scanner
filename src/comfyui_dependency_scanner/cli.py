@@ -157,7 +157,7 @@ def main() -> None:
     # Show unknown
     for ct in result.unknown:
         print(f"  [??] {ct}")
-        print(f"       package : UNKNOWN — not in ComfyUI Manager registry")
+        print("       package : UNKNOWN — not in ComfyUI Manager registry")
         files = result.type_to_files.get(ct, [])
         if files:
             print(f"       used in : {', '.join(sorted(files))}")
@@ -190,8 +190,9 @@ def main() -> None:
     try:
         with urllib.request.urlopen(manager_url + "/manager/version", timeout=3):
             manager_api_reachable = True
-    except Exception:
-        pass
+    except (OSError, ValueError):
+        # Not reachable, or not a usable address: fall back to git.
+        manager_api_reachable = False
 
     if manager_api_reachable:
         print("ComfyUI Manager API is reachable — installing via Manager ...")
